@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Swatch Renamer</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/nano.min.css">
+</head>
+
+<body>
+  <div class="container">
+    <!-- NAVIGATION -->
+    <div class="tabs-nav">
+      <button id="navRenamer" class="tab-btn active">Renamer</button>
+      <button id="navFinder" class="tab-btn">Color Finder</button>
+    </div>
+
+    <!-- RENAME SWATCHES -->
+    <div id="tabRenamer" class="tab-content active">
+      <div class="top-bar">
+        <!-- Filter -->
+        <div class="filter-bar">
+          <div class="filter-input-wrapper">
+            <input type="text" id="filterInput" class="filter-input" placeholder="Filter current names...">
+
+            <button id="btnFilterClear" class="filter-clear-btn hidden">×</button>
+          </div>
+
+          <div class="filter-controls">
+            <div class="checkbox-wrapper">
+              <input type="checkbox" id="filterRegex" data-tooltip="Use regular expressions">
+              <label for="filterRegex" data-tooltip="Use regular expressions">RegEx</label>
+            </div>
+
+            <span id="filterCount" class="filter-count"></span>
+          </div>
+        </div>
+
+        <div class="list-header">
+          <span>Current Name</span>
+          <span>New Name</span>
+        </div>
+      </div>
+
+      <!-- List -->
+      <div id="swatchList" class="swatch-list">
+        <div class="empty-state">Select swatches in Illustrator and click Get</div>
+      </div>
+
+      <!-- BATCH TOOLS -->
+      <div class="tools-toggle-bar">
+        <button id="btnToggleTools" class="tools-toggle-btn">🛠 Batch Tools ▲</button>
+      </div>
+
+      <div id="toolsPanel" class="tools-panel hidden">
+        <!-- Prefix/Suffix -->
+        <div class="tool-row">
+          <input type="text" id="toolPrefix" class="tool-input" data-tooltip="Use {n} to insert automatic numbers"
+            placeholder="Prefix">
+          <!-- <span class="tool-label">+ NAME +</span> -->
+          <input type="text" id="toolSuffix" class="tool-input" data-tooltip="Use {n} to insert automatic numbers"
+            placeholder="Suffix">
+
+          <div class="checkbox-wrapper">
+            <input type="checkbox" id="toolNumDesc" data-tooltip="Descending numbers: 10, 9, 8...">
+            <label for="toolNumDesc" data-tooltip="Descending numbers: 10, 9, 8...">Desc</label>
+          </div>
+
+          <button id="btnApplyAffix" class="tool-apply-btn">Apply</button>
+        </div>
+
+        <!-- Find/Replace -->
+        <div class="tool-row">
+          <input type="text" id="toolFind" class="tool-input" placeholder="Find">
+          <input type="text" id="toolReplace" class="tool-input" placeholder="Replace">
+
+          <div class="checkbox-wrapper">
+            <input type="checkbox" id="toolRegex" data-tooltip="Use regular expressions">
+            <label for="toolRegex" data-tooltip="Use regular expressions">RegEx</label>
+          </div>
+
+          <button id="btnApplyReplace" class="tool-apply-btn">Apply</button>
+        </div>
+
+        <div class="tool-row tool-row-bottom">
+          <div class="quick-actions">
+            <button id="btnUpper" class="tool-action-btn" data-tooltip="UPPERCASE">ABC</button>
+            <button id="btnLower" class="tool-action-btn" data-tooltip="lowercase">abc</button>
+            <button id="btnTitle" class="tool-action-btn" data-tooltip="Title Case">Abc</button>
+          </div>
+          <button id="btnUndo" class="tool-undo-btn" disabled>&#8617; Undo Last Action</button> <!-- Unicode: ↩ -->
+        </div>
+      </div>
+
+      <div class="actions-panel">
+        <button id="btnGet" class="topcoat-button">Get</button>
+        <button id="btnSuggest" class="topcoat-button" data-tooltip="Suggest names from database"
+          disabled>Suggest</button>
+        <button id="btnRename" class="topcoat-button" disabled>Rename</button>
+      </div>
+    </div>
+
+    <!-- COLOR FINDER -->
+    <div id="tabFinder" class="tab-content">
+
+      <!-- Input -->
+      <div class="finder-header">
+        <div class="color-picker-container">
+          <div class="pickr-element"></div>
+        </div>
+
+        <div class="finder-input-wrapper">
+          <input type="text" id="finderInput" class="filter-input" placeholder="Type color name (e.g. 'Sea')...">
+          <button id="btnFinderClear" class="filter-clear-btn hidden">×</button>
+        </div>
+
+        <div class="finder-controls">
+          <div class="checkbox-wrapper">
+            <input type="checkbox" id="finderRegex" data-tooltip="Use regular expressions">
+            <label for="finderRegex" data-tooltip="Use regular expressions">RegEx</label>
+          </div>
+          <span id="finderSelectionCount" class="filter-count finder-selection-count" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <!-- List -->
+      <div id="finderList" class="finder-list" tabindex="0" role="listbox"
+        aria-label="Color search results" aria-multiselectable="true">
+        <div class="empty-state">Start typing to find colors...</div>
+      </div>
+
+      <!-- Details -->
+      <div id="finderCard" class="finder-card hidden">
+        <div class="card-row">
+          <div id="cardPreview" class="card-preview"></div>
+          <div class="card-info">
+            <div id="cardName" class="card-name">Color Name</div>
+            <div id="cardHex" class="card-details">#FFFFFF</div>
+            <div id="cardRgb" class="card-details">R:255 G:255 B:255</div>
+            <div id="cardCmyk" class="card-details">C:0 M:0 Y:0 K:0</div>
+          </div>
+        </div>
+
+        <!-- Swatch type -->
+        <div class="swatch-type-selector" role="radiogroup" aria-label="Swatch type for all selected colors">
+          <label class="radio-label">
+            <input type="radio" name="swatchType" value="normal" checked>
+            <span>Normal Color</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="swatchType" value="global">
+            <span>Global</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="swatchType" value="spot">
+            <span>Spot</span>
+          </label>
+        </div>
+
+        <div class="card-actions">
+          <button id="btnCopyInfo" class="topcoat-button" data-tooltip="Copy names and values of all selected colors">Copy Info</button>
+          <button id="btnAddSwatch" class="topcoat-button" data-tooltip="Add all selected colors to document">Add to
+            Swatches</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <div id="statusFooter" class="status-bar">Ready.</div>
+
+      <div class="bottom-bar">
+        <div class="bottom-left">
+          <button id="btnAbout" class="icon-btn" data-tooltip="Open website"></button>
+          <button id="btnSettings" class="icon-btn" data-tooltip="Settings"></button>
+          <button id="btnReload" class="icon-btn" data-tooltip="Reload panel"></button>
+        </div>
+
+        <div class="bottom-right">
+          <span class="version-text">Sergey Osokin &#169; v1.0.0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="uiTooltip"></div>
+
+  <!-- SETTINGS -->
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span>Settings</span>
+        <button id="btnCloseSettings" class="modal-close-btn">×</button>
+      </div>
+
+      <div class="modal-content">
+        <div class="setting-group">
+          <label class="setting-label">Color Database</label>
+          <select id="dbSourceSelect" class="setting-select">
+          </select>
+
+          <div id="dbDescription" class="db-desc-text"></div>
+
+          <button id="btnForceUpdate" class="setting-action-btn">
+            Force Update Database
+          </button>
+
+          <div id="updateStatusText" class="db-desc-text"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span id="dbStatusText">Checking status...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="js/libs/CSInterface.js"></script>
+  <script src="js/themeManager.js"></script>
+  <script src="js/libs/pickr.min.js"></script>
+
+  <!-- Load nearestColor library -->
+  <script>
+    window.nodeModule = window.module;
+    window.nodeExports = window.exports;
+    delete window.module;
+    delete window.exports;
+  </script>
+  <script src="js/libs/nearestColor.js"></script>
+  <script>
+    window.module = window.nodeModule;
+    window.exports = window.nodeExports;
+  </script>
+
+  <script src="js/main.js"></script>
+</body>
+
+</html>
